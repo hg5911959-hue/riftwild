@@ -1356,6 +1356,68 @@ export class GameEngine {
     pebbles.instanceMatrix.needsUpdate = true;
     this.arenaGroup.add(pebbles);
 
+    // Bioluminescent shelf mushrooms bring small-scale life to the forest edge.
+    // Two instanced batches keep the added detail inexpensive on mobile GPUs.
+    const mushroomStemGeo = new THREE.CylinderGeometry(0.055, 0.075, 0.24, 6);
+    const mushroomCapGeo = new THREE.SphereGeometry(0.16, 8, 6);
+    const mushroomStemMat = new THREE.MeshStandardMaterial({ color: '#b6a58a', roughness: 0.92 });
+    const mushroomCapMat = new THREE.MeshStandardMaterial({
+      color: '#4e9a70',
+      emissive: '#174b36',
+      emissiveIntensity: 0.48,
+      roughness: 0.72,
+    });
+    const mushroomStems = new THREE.InstancedMesh(mushroomStemGeo, mushroomStemMat, 28);
+    const mushroomCaps = new THREE.InstancedMesh(mushroomCapGeo, mushroomCapMat, 28);
+    const mushroomDummy = new THREE.Object3D();
+    for (let i = 0; i < 28; i++) {
+      const angle = i * 2.399963 + 0.32;
+      const radius = 11.2 + ((i * 11) % 8) * 0.92;
+      const mx = Math.cos(angle) * radius;
+      const mz = Math.sin(angle) * radius;
+      const size = 0.72 + ((i * 7) % 5) * 0.09;
+      mushroomDummy.position.set(mx, 0.13 * size, mz);
+      mushroomDummy.rotation.set(0, angle, 0);
+      mushroomDummy.scale.setScalar(size);
+      mushroomDummy.updateMatrix();
+      mushroomStems.setMatrixAt(i, mushroomDummy.matrix);
+      mushroomDummy.position.y = 0.31 * size;
+      mushroomDummy.scale.set(size * 1.05, size * 0.62, size * 1.05);
+      mushroomDummy.updateMatrix();
+      mushroomCaps.setMatrixAt(i, mushroomDummy.matrix);
+    }
+    mushroomStems.instanceMatrix.needsUpdate = true;
+    mushroomCaps.instanceMatrix.needsUpdate = true;
+    mushroomStems.castShadow = false;
+    mushroomCaps.castShadow = false;
+    this.arenaGroup.add(mushroomStems, mushroomCaps);
+
+    // Sparse firefly motes sit above the undergrowth; a single Points draw call
+    // gives the forest a subtle sense of depth without adding per-frame lights.
+    const fireflyCount = 42;
+    const fireflyPositions = new Float32Array(fireflyCount * 3);
+    for (let i = 0; i < fireflyCount; i++) {
+      const angle = i * 2.399963;
+      const radius = 9.5 + ((i * 13) % 11) * 0.78;
+      fireflyPositions[i * 3] = Math.cos(angle) * radius;
+      fireflyPositions[i * 3 + 1] = 0.7 + ((i * 17) % 13) * 0.19;
+      fireflyPositions[i * 3 + 2] = Math.sin(angle) * radius;
+    }
+    const fireflyGeo = new THREE.BufferGeometry();
+    fireflyGeo.setAttribute('position', new THREE.BufferAttribute(fireflyPositions, 3));
+    const fireflies = new THREE.Points(
+      fireflyGeo,
+      new THREE.PointsMaterial({
+        color: '#a7f3d0',
+        size: 0.16,
+        transparent: true,
+        opacity: 0.72,
+        depthWrite: false,
+        sizeAttenuation: true,
+      }),
+    );
+    this.arenaGroup.add(fireflies);
+
     // Outer mossy rock ridges for natural valley depth
     const ridgeMat = new THREE.MeshStandardMaterial({ color: '#27312e', roughness: 0.92 });
     for (let i = 0; i < 10; i++) {
@@ -1412,7 +1474,7 @@ export class GameEngine {
       this.arenaGroup.add(cw);
     }
 
-    // Central MM2 octagonal stone monument inlay
+    // Central RIFTWILD octagonal stone monument inlay
     const plaza = new THREE.Mesh(
       new THREE.CylinderGeometry(6.8, 7.3, 0.08, 8),
       new THREE.MeshStandardMaterial({ color: '#273145', roughness: 0.45, metalness: 0.35 }),
@@ -1591,6 +1653,50 @@ export class GameEngine {
       cone2.position.set(tx, 5.1, tz);
       this.arenaGroup.add(cone2);
     }
+
+    // Fine asphalt fragments and reflective road studs add scale to the plaza
+    // while remaining outside the central combat ring and its main sightlines.
+    const asphaltGeo = new THREE.DodecahedronGeometry(0.13, 0);
+    const asphaltMat = new THREE.MeshStandardMaterial({ color: '#596171', roughness: 0.96 });
+    const asphaltBits = new THREE.InstancedMesh(asphaltGeo, asphaltMat, 64);
+    const roadStudGeo = new THREE.BoxGeometry(0.22, 0.035, 0.1);
+    const roadStudMat = new THREE.MeshStandardMaterial({
+      color: '#d9c48b',
+      emissive: '#8a6b2e',
+      emissiveIntensity: 0.24,
+      metalness: 0.38,
+      roughness: 0.42,
+    });
+    const roadStuds = new THREE.InstancedMesh(roadStudGeo, roadStudMat, 24);
+    const detailDummy = new THREE.Object3D();
+    for (let i = 0; i < 64; i++) {
+      const angle = i * 2.399963 + 0.18;
+      const radius = 8.4 + ((i * 19) % 12) * 0.82;
+      detailDummy.position.set(
+        Math.cos(angle) * radius,
+        0.09 + (i % 3) * 0.012,
+        Math.sin(angle) * radius,
+      );
+      detailDummy.rotation.set((i % 5) * 0.14, angle, (i % 7) * 0.11);
+      const scale = 0.55 + ((i * 7) % 6) * 0.12;
+      detailDummy.scale.set(scale * 1.5, scale * 0.45, scale);
+      detailDummy.updateMatrix();
+      asphaltBits.setMatrixAt(i, detailDummy.matrix);
+    }
+    for (let i = 0; i < 24; i++) {
+      const angle = (i / 24) * Math.PI * 2;
+      const radius = 9.1;
+      detailDummy.position.set(Math.cos(angle) * radius, 0.075, Math.sin(angle) * radius);
+      detailDummy.rotation.set(0, -angle, 0);
+      detailDummy.scale.setScalar(0.82 + (i % 3) * 0.08);
+      detailDummy.updateMatrix();
+      roadStuds.setMatrixAt(i, detailDummy.matrix);
+    }
+    asphaltBits.instanceMatrix.needsUpdate = true;
+    roadStuds.instanceMatrix.needsUpdate = true;
+    asphaltBits.castShadow = false;
+    roadStuds.castShadow = false;
+    this.arenaGroup.add(asphaltBits, roadStuds);
   }
 
   private createCanvasBannerTexture(
