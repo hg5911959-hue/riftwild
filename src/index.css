@@ -407,3 +407,18 @@ body,
 }
 
 
+
+
+/* RIFTWILD identity polish: restrained optical depth without extra render layers. */
+.rift-brand-mark {
+  filter: drop-shadow(0 0 14px rgba(245, 184, 46, 0.12))
+    drop-shadow(0 5px 18px rgba(0, 0, 0, 0.42));
+}
+.rift-brand-mark text:first-of-type {
+  paint-order: stroke fill;
+  stroke: rgba(5, 10, 18, 0.42);
+  stroke-width: 1.25px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rift-brand-mark { filter: none; }
+}
