@@ -181,7 +181,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                 {mapLabel}
               </span>
               <span className="text-slate-600">·</span>
-              <span className="flex items-center gap-1 text-slate-100 font-bold tabular-nums">
+              <span title="Beasts remaining" aria-label={`Beasts remaining: ${hud.zombiesRemaining}`} className="flex items-center gap-1 text-slate-100 font-bold tabular-nums">
                 <Skull className="w-3.5 h-3.5 text-rose-400" />
                 {hud.zombiesRemaining}
               </span>
