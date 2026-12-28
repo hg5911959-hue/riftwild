@@ -1208,16 +1208,6 @@ function GameApp() {
                 Enter Lobby
               </button>
 
-              {authReady && profile.isGuest && (
-                <button
-                  onClick={handleGoogleSignIn}
-                  disabled={authLoading}
-                  className="clip-bs-sm inline-flex items-center gap-2 px-4 py-3 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/50 text-sky-200 font-bold text-xs cursor-pointer disabled:opacity-50"
-                >
-                  <LogIn className="w-4 h-4" />
-                  {authLoading ? 'Signing in...' : 'Google Sync'}
-                </button>
-              )}
             </div>
           </div>
 
