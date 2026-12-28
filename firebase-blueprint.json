@@ -1,0 +1,413 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Player progression, currency, upgrades, and season pass state without PII.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "coins": {
+          "type": "number"
+        },
+        "gems": {
+          "type": "number"
+        },
+        "xp": {
+          "type": "number"
+        },
+        "level": {
+          "type": "number"
+        },
+        "upgradePoints": {
+          "type": "number"
+        },
+        "speedLevel": {
+          "type": "number"
+        },
+        "hpLevel": {
+          "type": "number"
+        },
+        "reloadLevel": {
+          "type": "number"
+        },
+        "damageLevel": {
+          "type": "number"
+        },
+        "equippedWeaponId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "seasonId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "seasonStageClaimed": {
+          "type": "number"
+        },
+        "lastThursdayKey": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "exclusiveSerial": {
+          "type": "number"
+        },
+        "bestWave": {
+          "type": "number"
+        },
+        "totalKills": {
+          "type": "number"
+        },
+        "bossKills": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "coins",
+        "gems",
+        "xp",
+        "level",
+        "upgradePoints",
+        "speedLevel",
+        "hpLevel",
+        "reloadLevel",
+        "damageLevel",
+        "equippedWeaponId",
+        "seasonId",
+        "seasonStageClaimed",
+        "lastThursdayKey",
+        "exclusiveSerial",
+        "bestWave",
+        "totalKills",
+        "bossKills",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "Individual owned weapon instance in a player's inventory.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "weaponId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "rarity": {
+          "type": "string",
+          "enum": ["common", "rare", "legendary", "mythic", "ultimate", "season", "exclusive"]
+        },
+        "serialNumber": {
+          "type": "number"
+        },
+        "acquiredFrom": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "weaponId", "rarity", "serialNumber", "acquiredFrom", "createdAt"]
+    },
+    "GlobalEventCounter": {
+      "title": "GlobalEventCounter",
+      "description": "Global atomic counter for the first 1000 numbered Exclusive event weapons.",
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "claimedCount": {
+          "type": "number"
+        },
+        "maxCopies": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["eventId", "claimedCount", "maxCopies", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Global real-time announcement broadcast when a player acquires an Exclusive weapon.",
+      "type": "object",
+      "properties": {
+        "playerId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "playerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "weaponId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "weaponName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "rarity": {
+          "type": "string",
+          "enum": ["exclusive"]
+        },
+        "serialNumber": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["playerId", "playerName", "weaponId", "weaponName", "rarity", "serialNumber", "createdAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public lobby showcase entry without PII.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "level": {
+          "type": "number"
+        },
+        "bestWave": {
+          "type": "number"
+        },
+        "equippedWeaponId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "exclusiveSerial": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "displayName", "level", "bestWave", "equippedWeaponId", "exclusiveSerial", "updatedAt"]
+    },
+    "TradeOffer": {
+      "title": "TradeOffer",
+      "description": "Player-to-player weapon trade offer in the lobby.",
+      "type": "object",
+      "properties": {
+        "creatorId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "creatorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "targetId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "offeredItemId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "offeredWeaponId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "requestedWeaponId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "accepted", "declined", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "creatorId",
+        "creatorName",
+        "targetId",
+        "offeredItemId",
+        "offeredWeaponId",
+        "requestedWeaponId",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LobbyPresence": {
+      "title": "LobbyPresence",
+      "description": "Real-time player avatar position and loadout in the shared walkable 3D lobby server (no PII).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "x": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        },
+        "yaw": {
+          "type": "number"
+        },
+        "equippedWeaponId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "exclusiveSerial": {
+          "type": "number"
+        },
+        "level": {
+          "type": "number"
+        },
+        "shirtColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "maxLength": 7
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "x",
+        "z",
+        "yaw",
+        "equippedWeaponId",
+        "exclusiveSerial",
+        "level",
+        "shirtColor",
+        "updatedAt"
+      ]
+    },
+    "LobbyChatMessage": {
+      "title": "LobbyChatMessage",
+      "description": "Real-time public chat message in the shared lobby server.",
+      "type": "object",
+      "properties": {
+        "senderId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "level": {
+          "type": "number"
+        },
+        "exclusiveSerial": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["senderId", "senderName", "text", "level", "exclusiveSerial", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private owner-scoped player progression and settings (no PII)."
+    },
+    "/users/{userId}/inventory/{itemId}": {
+      "schema": { "$ref": "#/entities/InventoryItem" },
+      "description": "Owner-scoped weapon inventory subcollection."
+    },
+    "/globals/{docId}": {
+      "schema": { "$ref": "#/entities/GlobalEventCounter" },
+      "description": "Global event serial counter (first 1000 players)."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Real-time global Exclusive weapon pull broadcasts."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public non-PII lobby showcase entries for live traders and top survivors."
+    },
+    "/trades/{tradeId}": {
+      "schema": { "$ref": "#/entities/TradeOffer" },
+      "description": "Lobby player-to-player weapon trade offers."
+    },
+    "/lobby_presence/{userId}": {
+      "schema": { "$ref": "#/entities/LobbyPresence" },
+      "description": "Live walkable 3D avatar coordinates and loadout for active lobby players."
+    },
+    "/lobby_chat/{messageId}": {
+      "schema": { "$ref": "#/entities/LobbyChatMessage" },
+      "description": "Real-time public chat messages inside the shared lobby server."
+    }
+  }
+}

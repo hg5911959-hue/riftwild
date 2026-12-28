@@ -1,0 +1,307 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidRarity(r) {
+      return r in ['common', 'rare', 'legendary', 'mythic', 'ultimate', 'season', 'exclusive'];
+    }
+
+    // Entity Validators
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'userId', 'displayName', 'coins', 'gems', 'xp', 'level',
+          'upgradePoints', 'speedLevel', 'hpLevel', 'reloadLevel', 'damageLevel',
+          'equippedWeaponId', 'seasonId', 'seasonStageClaimed', 'lastThursdayKey',
+          'exclusiveSerial', 'bestWave', 'totalKills', 'bossKills', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'displayName', 'coins', 'gems', 'xp', 'level',
+          'upgradePoints', 'speedLevel', 'hpLevel', 'reloadLevel', 'damageLevel',
+          'equippedWeaponId', 'seasonId', 'seasonStageClaimed', 'lastThursdayKey',
+          'exclusiveSerial', 'bestWave', 'totalKills', 'bossKills', 'createdAt', 'updatedAt'
+        ])
+        && data.userId == request.auth.uid
+        && isValidId(data.userId)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+        && data.coins is number && data.coins >= 0 && data.coins <= 10000000
+        && data.gems is number && data.gems >= 0 && data.gems <= 1000000
+        && data.xp is number && data.xp >= 0 && data.xp <= 100000000
+        && data.level is number && data.level >= 1 && data.level <= 500
+        && data.upgradePoints is number && data.upgradePoints >= 0 && data.upgradePoints <= 500
+        && data.speedLevel is number && data.speedLevel >= 0 && data.speedLevel <= 25
+        && data.hpLevel is number && data.hpLevel >= 0 && data.hpLevel <= 25
+        && data.reloadLevel is number && data.reloadLevel >= 0 && data.reloadLevel <= 25
+        && data.damageLevel is number && data.damageLevel >= 0 && data.damageLevel <= 25
+        && data.equippedWeaponId is string && data.equippedWeaponId.size() >= 1 && data.equippedWeaponId.size() <= 64
+        && data.seasonId is string && data.seasonId.size() >= 1 && data.seasonId.size() <= 64
+        && data.seasonStageClaimed is number && data.seasonStageClaimed >= 0 && data.seasonStageClaimed <= 100
+        && data.lastThursdayKey is string && data.lastThursdayKey.size() <= 32
+        && data.exclusiveSerial is number && data.exclusiveSerial >= 0 && data.exclusiveSerial <= 1000
+        && data.bestWave is number && data.bestWave >= 0 && data.bestWave <= 10000
+        && data.totalKills is number && data.totalKills >= 0 && data.totalKills <= 10000000
+        && data.bossKills is number && data.bossKills >= 0 && data.bossKills <= 1000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInventoryItem(data) {
+      return data.keys().hasAll(['ownerId', 'weaponId', 'rarity', 'serialNumber', 'acquiredFrom', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'weaponId', 'rarity', 'serialNumber', 'acquiredFrom', 'createdAt'])
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.weaponId is string && data.weaponId.size() >= 1 && data.weaponId.size() <= 64
+        && isValidRarity(data.rarity)
+        && data.serialNumber is number && data.serialNumber >= 0 && data.serialNumber <= 1000
+        && data.acquiredFrom is string && data.acquiredFrom.size() >= 1 && data.acquiredFrom.size() <= 64
+        && data.createdAt is timestamp;
+    }
+
+    function isValidGlobalEventCounter(data) {
+      return data.keys().hasAll(['eventId', 'claimedCount', 'maxCopies', 'updatedAt'])
+        && data.keys().hasOnly(['eventId', 'claimedCount', 'maxCopies', 'updatedAt'])
+        && data.eventId is string && data.eventId.size() >= 1 && data.eventId.size() <= 64
+        && data.claimedCount is number && data.claimedCount >= 0 && data.claimedCount <= 1000
+        && data.maxCopies is number && data.maxCopies == 1000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAnnouncement(data) {
+      return data.keys().hasAll(['playerId', 'playerName', 'weaponId', 'weaponName', 'rarity', 'serialNumber', 'createdAt'])
+        && data.keys().hasOnly(['playerId', 'playerName', 'weaponId', 'weaponName', 'rarity', 'serialNumber', 'createdAt'])
+        && data.playerId == request.auth.uid
+        && isValidId(data.playerId)
+        && data.playerName is string && data.playerName.size() >= 1 && data.playerName.size() <= 40
+        && data.weaponId is string && data.weaponId.size() >= 1 && data.weaponId.size() <= 64
+        && data.weaponName is string && data.weaponName.size() >= 1 && data.weaponName.size() <= 80
+        && data.rarity == 'exclusive'
+        && data.serialNumber is number && data.serialNumber >= 0 && data.serialNumber <= 1000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll(['userId', 'displayName', 'level', 'bestWave', 'equippedWeaponId', 'exclusiveSerial', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'displayName', 'level', 'bestWave', 'equippedWeaponId', 'exclusiveSerial', 'updatedAt'])
+        && data.userId == request.auth.uid
+        && isValidId(data.userId)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+        && data.level is number && data.level >= 1 && data.level <= 500
+        && data.bestWave is number && data.bestWave >= 0 && data.bestWave <= 10000
+        && data.equippedWeaponId is string && data.equippedWeaponId.size() >= 1 && data.equippedWeaponId.size() <= 64
+        && data.exclusiveSerial is number && data.exclusiveSerial >= 0 && data.exclusiveSerial <= 1000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTradeOffer(data) {
+      return data.keys().hasAll([
+          'creatorId', 'creatorName', 'targetId', 'offeredItemId',
+          'offeredWeaponId', 'requestedWeaponId', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'creatorId', 'creatorName', 'targetId', 'offeredItemId',
+          'offeredWeaponId', 'requestedWeaponId', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.creatorId)
+        && data.creatorName is string && data.creatorName.size() >= 1 && data.creatorName.size() <= 40
+        && isValidId(data.targetId)
+        && data.offeredItemId is string && data.offeredItemId.size() >= 1 && data.offeredItemId.size() <= 128
+        && data.offeredWeaponId is string && data.offeredWeaponId.size() >= 1 && data.offeredWeaponId.size() <= 64
+        && data.requestedWeaponId is string && data.requestedWeaponId.size() >= 1 && data.requestedWeaponId.size() <= 64
+        && data.status in ['pending', 'accepted', 'declined', 'cancelled']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLobbyPresence(data) {
+      return data.keys().hasAll([
+          'userId', 'displayName', 'x', 'z', 'yaw',
+          'equippedWeaponId', 'exclusiveSerial', 'level', 'shirtColor', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'displayName', 'x', 'z', 'yaw',
+          'equippedWeaponId', 'exclusiveSerial', 'level', 'shirtColor', 'updatedAt'
+        ])
+        && data.userId == request.auth.uid
+        && isValidId(data.userId)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+        && data.x is number && data.x >= -20 && data.x <= 20
+        && data.z is number && data.z >= -20 && data.z <= 20
+        && data.yaw is number && data.yaw >= -100 && data.yaw <= 100
+        && data.equippedWeaponId is string && data.equippedWeaponId.size() >= 1 && data.equippedWeaponId.size() <= 64
+        && data.exclusiveSerial is number && data.exclusiveSerial >= 0 && data.exclusiveSerial <= 1000
+        && data.level is number && data.level >= 1 && data.level <= 500
+        && data.shirtColor is string && data.shirtColor.size() == 7 && data.shirtColor.matches('^#[0-9a-fA-F]{6}$')
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLobbyChatMessage(data) {
+      return data.keys().hasAll(['senderId', 'senderName', 'text', 'level', 'exclusiveSerial', 'createdAt'])
+        && data.keys().hasOnly(['senderId', 'senderName', 'text', 'level', 'exclusiveSerial', 'createdAt'])
+        && data.senderId == request.auth.uid
+        && isValidId(data.senderId)
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 40
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 160
+        && data.level is number && data.level >= 1 && data.level <= 500
+        && data.exclusiveSerial is number && data.exclusiveSerial >= 0 && data.exclusiveSerial <= 1000
+        && data.createdAt is timestamp;
+    }
+
+    // 1. User Profiles (Owner-only)
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow create: if isVerified() && isOwner(userId) && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isOwner(userId) && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'coins', 'gems', 'xp', 'level',
+          'upgradePoints', 'speedLevel', 'hpLevel', 'reloadLevel', 'damageLevel',
+          'equippedWeaponId', 'seasonId', 'seasonStageClaimed', 'lastThursdayKey',
+          'exclusiveSerial', 'bestWave', 'totalKills', 'bossKills', 'updatedAt'
+        ]);
+
+      // 2. Inventory Subcollection (Master Gate: Owner-only)
+      match /inventory/{itemId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(itemId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerified() && isOwner(userId) && isValidId(userId) && isValidId(itemId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidInventoryItem(incoming())
+          && incoming().createdAt == request.time;
+        allow delete: if isVerified() && isOwner(userId) && isValidId(userId) && isValidId(itemId);
+      }
+    }
+
+    // 3. Global Event Counter (First 1000 Serial Drop)
+    match /globals/{docId} {
+      allow get: if isValidId(docId);
+      allow create: if isVerified() && isValidId(docId) && docId == 'event_counter'
+        && isValidGlobalEventCounter(incoming())
+        && incoming().claimedCount == 1
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(docId) && docId == 'event_counter'
+        && isValidGlobalEventCounter(incoming())
+        && incoming().eventId == existing().eventId
+        && incoming().maxCopies == existing().maxCopies
+        && existing().claimedCount < existing().maxCopies
+        && incoming().claimedCount == existing().claimedCount + 1
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['claimedCount', 'updatedAt']);
+    }
+
+    // 4. Global Exclusive Announcements (Live broadcast)
+    match /announcements/{announcementId} {
+      allow get: if isValidId(announcementId);
+      allow list: if resource.data.rarity == 'exclusive';
+      allow create: if isVerified() && isValidId(announcementId)
+        && isValidAnnouncement(incoming())
+        && incoming().createdAt == request.time;
+    }
+
+    // 5. Public Non-PII Leaderboard & Lobby Players
+    match /leaderboard/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if resource.data.level >= 1;
+      allow create: if isVerified() && isOwner(userId) && isValidId(userId)
+        && isValidLeaderboardEntry(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isOwner(userId) && isValidId(userId)
+        && isValidLeaderboardEntry(incoming())
+        && incoming().userId == existing().userId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'level', 'bestWave', 'equippedWeaponId', 'exclusiveSerial', 'updatedAt'
+        ]);
+    }
+
+    // 6. Player-to-Player Trade Offers
+    match /trades/{tradeId} {
+      allow get: if isSignedIn() && isValidId(tradeId)
+        && (existing().creatorId == request.auth.uid || existing().targetId == request.auth.uid);
+      allow list: if isSignedIn()
+        && (resource.data.creatorId == request.auth.uid || resource.data.targetId == request.auth.uid);
+      allow create: if isVerified() && isValidId(tradeId)
+        && isValidTradeOffer(incoming())
+        && incoming().creatorId == request.auth.uid
+        && incoming().creatorId != incoming().targetId
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(tradeId)
+        && isValidTradeOffer(incoming())
+        && existing().status == 'pending'
+        && incoming().creatorId == existing().creatorId
+        && incoming().targetId == existing().targetId
+        && incoming().offeredItemId == existing().offeredItemId
+        && incoming().offeredWeaponId == existing().offeredWeaponId
+        && incoming().requestedWeaponId == existing().requestedWeaponId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && (
+          (existing().creatorId == request.auth.uid && incoming().status == 'cancelled') ||
+          (existing().targetId == request.auth.uid && incoming().status in ['accepted', 'declined'])
+        );
+    }
+
+    // 7. Live Walkable 3D Lobby Presence (Public Non-PII avatar sync)
+    match /lobby_presence/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if request.query.limit <= 50;
+      allow create: if isVerified() && isOwner(userId) && isValidId(userId)
+        && isValidLobbyPresence(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isOwner(userId) && isValidId(userId)
+        && isValidLobbyPresence(incoming())
+        && incoming().userId == existing().userId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'x', 'z', 'yaw', 'equippedWeaponId',
+          'exclusiveSerial', 'level', 'shirtColor', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isOwner(userId) && isValidId(userId);
+    }
+
+    // 8. Public Shared Lobby Server Chat (Append-only, verified users write)
+    match /lobby_chat/{messageId} {
+      allow get: if isValidId(messageId);
+      allow list: if request.query.limit <= 50;
+      allow create: if isVerified() && isValidId(messageId)
+        && isValidLobbyChatMessage(incoming())
+        && incoming().createdAt == request.time;
+    }
+  }
+}

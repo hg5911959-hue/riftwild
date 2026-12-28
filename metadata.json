@@ -1,0 +1,6 @@
+{
+  "name": "فجر الموتى — DEADLOCK ZERO",
+  "description": "3D landscape zombie wave survival shooter featuring Multiplayer (City Plaza), Survival (Pine Forest), and a locked Season Event mode, with weapon crates, real-player trading, daily missions, a seasonal pass, and a numbered #1000 Exclusive weapon.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
