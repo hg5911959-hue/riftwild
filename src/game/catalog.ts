@@ -153,7 +153,7 @@ export const WEAPONS: WeaponDef[] = [
     archetype: 'baton',
     category: 'melee',
     seasonId: 'season_1',
-    taglineAr: 'Heavy knockback club that shoves armored zombies back on contact.',
+    taglineAr: 'Heavy knockback club that drives armored beasts back on contact.',
     baseDamage: 52,
     fireRate: 2.0,
     range: 8,
@@ -403,7 +403,7 @@ export const MODE_META: Record<
   },
   SOLO_SURVIVAL: {
     titleAr: 'Survival',
-    subtitleAr: 'Solo endurance inside the Pine Forest clearing. Outlast endless zombie waves on your own.',
+    subtitleAr: 'Solo endurance in the Pine Forest clearing. Survive escalating waves of hostile beasts alone.',
     badgeAr: 'Pine Forest · Live',
     mapLabel: 'Pine Forest',
     accentHex: '#10B981',
