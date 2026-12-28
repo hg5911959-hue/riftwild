@@ -1105,7 +1105,7 @@ function GameApp() {
           Rotate Device to Landscape
         </h2>
         <p className="text-sm text-slate-300 max-w-xs">
-          DEADLOCK ZERO is built exclusively for horizontal widescreen gameplay.
+          RIFTWILD is built for immersive horizontal widescreen gameplay.
         </p>
       </div>
 
@@ -1153,7 +1153,7 @@ function GameApp() {
           </div>
 
           <div className="max-w-xl my-auto text-left">
-            <svg viewBox="0 0 460 88" className="w-[340px] sm:w-[460px] mb-2 overflow-visible" aria-label="DEADLOCK ZERO">
+            <svg viewBox="0 0 460 88" className="rift-brand-mark w-[340px] sm:w-[460px] mb-2 overflow-visible" aria-label="RIFTWILD">
               <polygon points="0,78 240,78 230,83 0,83" fill="#F5B82E" opacity="0.95" />
               <text
                 x="0"
@@ -1165,7 +1165,7 @@ function GameApp() {
                 fontSize="54"
                 letterSpacing="2"
               >
-                DEADLOCK
+                RIFTWILD
               </text>
               <text
                 x="2"
@@ -1177,12 +1177,12 @@ function GameApp() {
                 fontSize="16"
                 letterSpacing="7"
               >
-                ZERO · SURVIVAL
+                ENTER THE RIFT · SURVIVE THE BEASTS
               </text>
             </svg>
 
             <p className="text-sm text-slate-200/90 leading-relaxed max-w-md mb-5 text-shadow-tactical">
-              Fast horizontal zombie waves across distinct maps: defend the <strong>City Plaza</strong> in Multiplayer or endure solo inside the <strong>Pine Forest</strong>.
+              Enter a fractured world overrun by distinct creatures. Defend the <strong>City Plaza</strong> with your squad or face the wild alone in the <strong>Pine Forest</strong>.
             </p>
 
             <div className="flex items-center gap-3">
