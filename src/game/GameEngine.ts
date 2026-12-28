@@ -3420,7 +3420,7 @@ export class GameEngine {
       damage,
       range: kind === 'toxic' ? 11.5 : kind === 'boss' ? 3.6 : 1.75,
       attackCd: 1.0,
-      slamTimer: 5.5,
+      slamTimer: kind === 'tank' ? 4.1 : 5.5,
       slamCharging: false,
       flashTimer: 0,
       walkPhase: Math.random() * 6,
@@ -4679,13 +4679,21 @@ export class GameEngine {
       const d = Math.hypot(dx, dz) || 1;
       z.yaw = Math.atan2(dx, dz);
 
-      if (z.kind === 'boss') {
+      if (z.kind === 'boss' || z.kind === 'tank') {
+        const isBoss = z.kind === 'boss';
+        const warningTime = isBoss ? 1.1 : 0.85;
+        const impactRadius = isBoss ? 5.6 : 3.35;
         z.slamTimer -= dt;
-        if (z.slamTimer <= 1.1 && !z.slamCharging) {
+        if (z.slamTimer <= warningTime && !z.slamCharging) {
           z.slamCharging = true;
           const ring = new THREE.Mesh(
-            new THREE.RingGeometry(0.4, 5.2, 32),
-            new THREE.MeshBasicMaterial({ color: '#f59e0b', transparent: true, opacity: 0.45, side: THREE.DoubleSide }),
+            new THREE.RingGeometry(0.4, impactRadius, isBoss ? 32 : 24),
+            new THREE.MeshBasicMaterial({
+              color: isBoss ? '#f59e0b' : '#93c5fd',
+              transparent: true,
+              opacity: isBoss ? 0.45 : 0.38,
+              side: THREE.DoubleSide,
+            }),
           );
           ring.rotation.x = -Math.PI / 2;
           ring.position.set(z.x, 0.085, z.z);
@@ -4696,7 +4704,7 @@ export class GameEngine {
           z.telegraphMesh.position.set(z.x, 0.085, z.z);
         }
         if (z.slamTimer <= 0) {
-          z.slamTimer = 5.4;
+          z.slamTimer = isBoss ? 5.4 : 4.8;
           z.slamCharging = false;
           if (z.telegraphMesh) {
             z.telegraphMesh.geometry.dispose();
@@ -4704,22 +4712,25 @@ export class GameEngine {
             this.fxGroup.remove(z.telegraphMesh);
             z.telegraphMesh = undefined;
           }
-          this.spawnBurst(z.x, 0.4, z.z, 0xf5d076, 22);
-          this.spawnDebrisChunks(z.x, 0.35, z.z, 0, 1, 0x475569, 10, 1.15);
-          this.spawnDustPuffs(z.x, 0.25, z.z, 0, 1, 8, 0xd6d3d1);
-          this.screenShake = Math.max(this.screenShake, 0.42);
-          // Radial shockwave knockback impulse pushing survivors & lighter zombies outward
+          this.spawnBurst(z.x, 0.4, z.z, isBoss ? 0xf5d076 : 0x93c5fd, isBoss ? 22 : 12);
+          this.spawnDebrisChunks(
+            z.x, 0.35, z.z, 0, 1, isBoss ? 0x475569 : 0x64748b, isBoss ? 10 : 5, isBoss ? 1.15 : 0.72,
+          );
+          this.spawnDustPuffs(z.x, 0.25, z.z, 0, 1, isBoss ? 8 : 5, 0xd6d3d1);
+          this.screenShake = Math.max(this.screenShake, isBoss ? 0.42 : 0.18);
+          // Both heavy creatures broadcast a readable ground-impact warning.
+          // The boss controls a broad arena; the Brute punishes close crowding.
           for (const a of this.actors) {
             const sx = a.x - z.x;
             const sz = a.z - z.z;
             const sd = Math.hypot(sx, sz);
-            if (!a.infected && sd < 5.6) {
-              const force = (1 - sd / 5.6) * 18 + 6;
+            if (!a.infected && sd < impactRadius) {
+              const force = (1 - sd / impactRadius) * (isBoss ? 18 : 10) + (isBoss ? 6 : 3);
               if (sd > 0.01) {
                 a.vx += (sx / sd) * force;
                 a.vz += (sz / sd) * force;
               }
-              this.damageActor(a, 24);
+              this.damageActor(a, isBoss ? 24 : 15);
             }
           }
           for (const oz of this.zombies) {
@@ -4727,8 +4738,8 @@ export class GameEngine {
             const sx = oz.x - z.x;
             const sz = oz.z - z.z;
             const sd = Math.hypot(sx, sz);
-            if (sd > 0.01 && sd < 5.8) {
-              const force = ((1 - sd / 5.8) * 14) / oz.mass;
+            if (sd > 0.01 && sd < impactRadius + 0.2) {
+              const force = ((1 - sd / (impactRadius + 0.2)) * (isBoss ? 14 : 8)) / oz.mass;
               oz.vx += (sx / sd) * force;
               oz.vz += (sz / sd) * force;
             }
