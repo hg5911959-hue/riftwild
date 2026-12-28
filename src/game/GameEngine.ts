@@ -757,7 +757,7 @@ export class GameEngine {
     this.lightningFlash = 1.0;
     this.lightningTimer = 0.24;
     this.nextStrikeIn = 4.2 + Math.random() * 4.8;
-    this.stormSurgeTimer = 1.9; // Briefly surges zombie sprint speed!
+    this.stormSurgeTimer = 1.9; // Briefly surges beast sprint speed!
 
     if (this.screen === 'PLAYING') {
       this.screenShake = Math.max(this.screenShake, 0.14);
@@ -4380,7 +4380,7 @@ export class GameEngine {
       if (this.keys.has('ArrowLeft') || this.keys.has('KeyQ')) this.camYaw += 2.55 * dt;
       if (this.keys.has('ArrowRight')) this.camYaw -= 2.55 * dt;
     } else {
-      // Second-person tracks the nearest approaching zombie (enemy's reverse-perspective view)
+      // Second-person tracks the nearest approaching beast (enemy's reverse-perspective view)
       let targetAngle = Math.atan2(Math.sin(player.yaw), Math.cos(player.yaw));
       let bestD = 20;
       for (const z of this.zombies) {
@@ -4793,7 +4793,7 @@ export class GameEngine {
       z.x += z.vx * dt;
       z.z += z.vz * dt;
 
-      // Soft-elastic mass-weighted zombie-to-zombie separation
+      // Soft-elastic mass-weighted creature-to-creature separation
       for (let j = i + 1; j < this.zombies.length; j++) {
         const other = this.zombies[j];
         const sx = z.x - other.x;
@@ -4812,7 +4812,7 @@ export class GameEngine {
         }
       }
 
-      // Soft-elastic actor-to-zombie physical jostling so crowds feel solid
+      // Soft-elastic actor-to-creature physical jostling so crowds feel solid
       for (const a of this.actors) {
         const sx = a.x - z.x;
         const sz = a.z - z.z;
@@ -5187,7 +5187,7 @@ export class GameEngine {
         if (o.userData.spinY) o.rotation.y += o.userData.spinY * dt;
       });
     } else if (this.cameraMode === 'second') {
-      // Second-person reverse camera positioned in front / toward nearest zombie, looking back at player
+      // Second-person reverse camera positioned in front / toward nearest beast, looking back at player
       const offX = Math.sin(this.secondCamAngle);
       const offZ = Math.cos(this.secondCamAngle);
       const sideX = Math.cos(this.secondCamAngle) * 0.75;
