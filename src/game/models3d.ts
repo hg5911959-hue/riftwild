@@ -1001,10 +1001,12 @@ export function buildZombieMesh(
                 : '#f5d076'
             : '#e2e8f0';
 
-  const skinMat = new THREE.MeshStandardMaterial({
+  const skinMat = new THREE.MeshPhysicalMaterial({
     color: skinColor,
-    roughness: kind === 'boss' ? 0.42 : 0.68,
-    metalness: kind === 'boss' ? 0.52 : 0.08,
+    roughness: kind === 'boss' ? 0.38 : kind === 'toxic' ? 0.56 : 0.74,
+    metalness: kind === 'boss' ? 0.52 : 0.06,
+    clearcoat: kind === 'toxic' ? 0.28 : kind === 'boss' ? 0.34 : 0.08,
+    clearcoatRoughness: kind === 'toxic' ? 0.32 : 0.58,
   });
   const clothMat = new THREE.MeshStandardMaterial({
     color: clothColor,
