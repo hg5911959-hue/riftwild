@@ -52,7 +52,7 @@ export const TIME_DISPLAY: Record<TimeOfDay, string> = {
 
 export const WEATHER_BANNER: Record<WeatherState, string> = {
   clear: 'CLEAR SKIES — Visibility restored',
-  fog: 'DENSE FOG — Zombies stalking from the mist',
+  fog: 'DENSE FOG — Beasts stalking from the mist',
   rain: 'HEAVY RAIN — Horde frenzied · Slick ground',
   storm: 'THUNDERSTORM — Night surge! Lightning empowers horde',
 };
