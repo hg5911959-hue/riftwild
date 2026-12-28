@@ -3826,6 +3826,22 @@ export class GameEngine {
       z.vz += (impactDirZ / dLen) * scaled;
     }
 
+    const impactColor =
+      z.kind === 'toxic' ? 0x84cc16 :
+      z.kind === 'tank' ? 0x93c5fd :
+      z.kind === 'boss' ? 0xf5d076 :
+      z.kind === 'event' ? 0x38bdf8 : 0xffdca0;
+    this.spawnContactFlash(z.x, 1.02, z.z, impactColor, z.kind === 'boss' ? 1.45 : 0.82);
+    if (z.kind === 'tank' || z.kind === 'boss') {
+      this.spawnSparkShower(
+        z.x, 1.05, z.z, impactDirX, impactDirZ, impactColor,
+        z.kind === 'boss' ? 8 : 4, 0.45, 0.9,
+      );
+      this.spawnDustPuffs(
+        z.x, 0.12, z.z, impactDirX, impactDirZ,
+        z.kind === 'boss' ? 4 : 2, 0x94a3b8,
+      );
+    }
     soundEngine.playHit(z.kind === 'tank' || z.kind === 'boss');
     if (z.rig.hpBarFill) {
       const ratio = Math.max(0.01, z.hp / z.maxHp);
@@ -3838,7 +3854,7 @@ export class GameEngine {
       this.coinsEarned += coinGain;
       this.xpEarned += xpGain;
       soundEngine.playCoin();
-      const burstColor = z.kind === 'boss' ? 0xf5d076 : z.kind === 'toxic' ? 0x84cc16 : 0xfbbf24;
+      const burstColor = z.kind === 'boss' ? 0xf5d076 : z.kind === 'toxic' ? 0x84cc16 : z.kind === 'tank' ? 0x94a3b8 : z.kind === 'event' ? 0x38bdf8 : 0xfbbf24;
       this.spawnBurst(z.x, 1.0, z.z, burstColor, z.kind === 'boss' ? 28 : 11);
       // Tumbling physical debris chunks ejected along bullet trajectory
       const dbColor = z.kind === 'toxic' ? 0x65a30d : z.kind === 'boss' ? 0xd97706 : z.kind === 'tank' ? 0x475569 : 0x52525b;
