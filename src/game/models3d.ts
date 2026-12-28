@@ -1018,6 +1018,17 @@ export function buildZombieMesh(
     roughness: 0.15,
   });
 
+  // Small, readable anatomy details keep the block-built silhouette while making
+  // each creature feel less like a recoloured mannequin.
+  const boneMat = new THREE.MeshStandardMaterial({
+    color: kind === 'boss' ? '#d6c39a' : '#b9b49d',
+    roughness: 0.82,
+  });
+  const shadowMat = new THREE.MeshStandardMaterial({
+    color: '#11151b',
+    roughness: 0.92,
+  });
+
   const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.6, 0.28), clothMat);
   leftLeg.position.set(-0.18, 0.3, 0);
   leftLeg.castShadow = true;
@@ -1043,6 +1054,21 @@ export function buildZombieMesh(
   eyes.position.set(0, 1.66, kind === 'toxic' ? 0.35 : 0.25);
   body.add(eyes);
 
+  const brow = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.085, 0.12), shadowMat);
+  brow.position.set(0, 1.78, 0.27);
+  brow.rotation.z = kind === 'boss' ? 0 : 0.035;
+  body.add(brow);
+  const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.14, 0.24), boneMat);
+  jaw.position.set(0, 1.39, 0.2);
+  body.add(jaw);
+  const fangGeometry = new THREE.ConeGeometry(0.035, 0.11, 5);
+  for (const side of [-1, 1]) {
+    const fang = new THREE.Mesh(fangGeometry, boneMat);
+    fang.position.set(side * 0.095, 1.43, 0.315);
+    fang.rotation.x = Math.PI;
+    body.add(fang);
+  }
+
   if (kind === 'toxic') {
     const tankL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.6, 12), eyeMat);
     tankL.position.set(-0.17, 1.12, -0.29);
@@ -1054,6 +1080,16 @@ export function buildZombieMesh(
     collar.rotation.x = Math.PI / 2;
     collar.position.set(0, 1.4, 0.08);
     body.add(collar);
+    const sacGeo = new THREE.SphereGeometry(0.14, 10, 8);
+    for (const side of [-1, 1]) {
+      const sac = new THREE.Mesh(sacGeo, eyeMat);
+      sac.scale.set(1, 1.2, 0.82);
+      sac.position.set(side * 0.38, 1.18, -0.06);
+      body.add(sac);
+    }
+    const respirator = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.16, 0.12), clothMat);
+    respirator.position.set(0, 1.5, 0.34);
+    body.add(respirator);
   } else if (kind === 'tank') {
     const steel = new THREE.MeshStandardMaterial({ color: '#64748b', metalness: 0.85, roughness: 0.28 });
     const pauldronL = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.32, 0.5), steel);
@@ -1067,6 +1103,17 @@ export function buildZombieMesh(
     core.position.set(0, 1.04, 0.25);
     core.userData.spinZ = 1.6;
     body.add(core);
+    const chestPlate = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.38, 0.13), steel);
+    chestPlate.position.set(0, 1.02, 0.29);
+    chestPlate.castShadow = true;
+    body.add(chestPlate);
+    const rivetMat = new THREE.MeshStandardMaterial({ color: '#d2b77b', metalness: 0.82, roughness: 0.3 });
+    const rivetGeo = new THREE.SphereGeometry(0.045, 8, 6);
+    for (const side of [-1, 1]) {
+      const rivet = new THREE.Mesh(rivetGeo, rivetMat);
+      rivet.position.set(side * 0.27, 1.03, 0.37);
+      body.add(rivet);
+    }
   } else if (kind === 'boss') {
     const goldMat = new THREE.MeshPhysicalMaterial({
       color: '#f5d076',
@@ -1091,6 +1138,13 @@ export function buildZombieMesh(
     const pauldronR = pauldronL.clone();
     pauldronR.position.x = 0.72;
     body.add(pauldronR);
+    const hornGeo = new THREE.ConeGeometry(0.16, 0.48, 6);
+    for (const side of [-1, 1]) {
+      const horn = new THREE.Mesh(hornGeo, goldMat);
+      horn.position.set(side * 0.31, 2.18, -0.02);
+      horn.rotation.z = side * -0.42;
+      body.add(horn);
+    }
     const chestCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), eyeMat);
     chestCore.position.set(0, 1.06, 0.29);
     chestCore.userData.spinZ = 2.4;
@@ -1103,6 +1157,13 @@ export function buildZombieMesh(
     halo.position.set(0, 1.68, -0.22);
     halo.userData.spinZ = 2.8;
     body.add(halo);
+    const shardGeo = new THREE.OctahedronGeometry(0.17, 0);
+    for (const side of [-1, 1]) {
+      const shard = new THREE.Mesh(shardGeo, eyeMat);
+      shard.position.set(side * 0.43, 1.42, -0.04);
+      shard.rotation.set(side * 0.35, 0, side * -0.28);
+      body.add(shard);
+    }
   }
 
   const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.62, 0.24), skinMat);
