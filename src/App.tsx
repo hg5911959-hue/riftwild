@@ -1175,7 +1175,7 @@ function GameApp() {
                 fontFamily="JetBrains Mono, monospace"
                 fontWeight="700"
                 fontSize="11"
-                letterSpacing="3.2"
+                letterSpacing="2.8"
               >
                 ENTER THE RIFT · SURVIVE THE BEASTS
               </text>
