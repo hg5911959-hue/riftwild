@@ -1299,6 +1299,63 @@ export class GameEngine {
       }
     }
 
+    // Low-poly fern undergrowth adds a second vegetation layer without
+    // multiplying draw calls: all fronds are batched into one InstancedMesh.
+    const fernGeo = new THREE.ConeGeometry(0.2, 1.05, 5);
+    const fernMat = new THREE.MeshStandardMaterial({
+      color: '#315c3c',
+      roughness: 0.88,
+      metalness: 0.01,
+    });
+    const fernCount = 48 * 3;
+    const ferns = new THREE.InstancedMesh(fernGeo, fernMat, fernCount);
+    ferns.castShadow = false;
+    ferns.receiveShadow = true;
+    const fernDummy = new THREE.Object3D();
+    let fernIndex = 0;
+    for (let i = 0; i < 48; i++) {
+      const angle = (i / 48) * Math.PI * 2 + 0.11;
+      const radius = 18.8 + ((i * 17) % 9) * 0.42;
+      const fx = Math.cos(angle) * radius;
+      const fz = Math.sin(angle) * radius;
+      for (let blade = 0; blade < 3; blade++) {
+        const yaw = angle + blade * ((Math.PI * 2) / 3);
+        fernDummy.position.set(
+          fx + Math.cos(yaw) * 0.16,
+          0.48 + (blade % 2) * 0.06,
+          fz + Math.sin(yaw) * 0.16,
+        );
+        fernDummy.rotation.set(0, -yaw, (blade - 1) * 0.48);
+        fernDummy.scale.set(0.78 + blade * 0.1, 0.72 + ((i + blade) % 4) * 0.12, 0.78);
+        fernDummy.updateMatrix();
+        ferns.setMatrixAt(fernIndex++, fernDummy.matrix);
+      }
+    }
+    ferns.instanceMatrix.needsUpdate = true;
+    this.arenaGroup.add(ferns);
+
+    // Small moss-dark stones break up the repeated forest floor texture.
+    const pebbleGeo = new THREE.DodecahedronGeometry(0.22, 0);
+    const pebbleMat = new THREE.MeshStandardMaterial({ color: '#3d4a3b', roughness: 0.96 });
+    const pebbles = new THREE.InstancedMesh(pebbleGeo, pebbleMat, 54);
+    const pebbleDummy = new THREE.Object3D();
+    for (let i = 0; i < 54; i++) {
+      const angle = i * 2.399963;
+      const radius = 8.2 + ((i * 13) % 15) * 0.72;
+      pebbleDummy.position.set(
+        Math.cos(angle) * radius,
+        0.09,
+        Math.sin(angle) * radius,
+      );
+      pebbleDummy.rotation.set((i % 5) * 0.12, angle, (i % 7) * 0.08);
+      const scale = 0.55 + ((i * 7) % 6) * 0.11;
+      pebbleDummy.scale.set(scale * 1.35, scale * 0.55, scale);
+      pebbleDummy.updateMatrix();
+      pebbles.setMatrixAt(i, pebbleDummy.matrix);
+    }
+    pebbles.instanceMatrix.needsUpdate = true;
+    this.arenaGroup.add(pebbles);
+
     // Outer mossy rock ridges for natural valley depth
     const ridgeMat = new THREE.MeshStandardMaterial({ color: '#27312e', roughness: 0.92 });
     for (let i = 0; i < 10; i++) {
